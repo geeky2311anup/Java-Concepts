@@ -1,47 +1,43 @@
 
-class Solution {
+import java.util.*;
 
-    public int maxPalindromes(String text, int minLength) {
-        int n = text.length();
-        int count = 0;
-        int lastEnd = -1;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
 
-        for (int center = 0; center < n; center++) {
+        int n = sc.nextInt();
+        int m = sc.nextInt();
 
-            // Check both odd-length and even-length palindromes
-            for (int type = 0; type < 2; type++) {
-                int left = center;
-                int right = center + type;
+        // Store first-language and second-language mappings
+        HashMap<String, String> language = new HashMap<>();
 
-                while (left >= 0 && right < n
-                        && text.charAt(left) == text.charAt(right)) {
+        for (int i = 0; i < m; i++) {
+            String first = sc.next();
+            String second = sc.next();
 
-                    int length = right - left + 1;
-
-                    if (length >= minLength) {
-                        // Choose only non-overlapping palindromes
-                        if (left > lastEnd) {
-                            count++;
-                            lastEnd = right;
-                        }
-                        break;
-                    }
-
-                    left--;
-                    right++;
-                }
-            }
+            language.put(first, second);
         }
 
-        return count;
-    }
+        StringBuilder result = new StringBuilder();
 
-    private boolean isPalindrome(String text, int left, int right) {
-        while (left < right) {
-            if (text.charAt(left++) != text.charAt(right--)) {
-                return false;
+        // Process each word of the lecture
+        for (int i = 0; i < n; i++) {
+            String word = sc.next();
+
+            String translated = language.get(word);
+
+            // Select the shorter word
+            if (word.length() <= translated.length()) {
+                result.append(word);
+            } else {
+                result.append(translated);
             }
+
+            result.append(" ");
         }
-        return true;
+
+        System.out.println(result);
+
+        sc.close();
     }
 }
