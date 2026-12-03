@@ -2,45 +2,75 @@
 class Solution {
 
     public long countMajoritySubarrays(int[] nums, int target) {
+
         int n = nums.length;
-        int offset = n;
+        int shift = n;
 
-        int[] prefixCount = new int[2 * n + 1];
-        prefixCount[offset] = 1;
+        int[] frequency = new int[2 * n + 1];
 
-        long answer = 0;
-        long currentCount = 0;
+        // Empty prefix has balance zero
+        frequency[shift] = 1;
+
+        long result = 0;
+        long validSubarrays = 0;
+
         int balance = 0;
 
-        for (int num : nums) {
-            if (isTarget(num, target)) {
-                currentCount += prefixCount[offset + balance];
+        for (int value : nums) {
+
+            if (matches(value, target)) {
+
+                validSubarrays += getFrequency(frequency, balance, shift);
                 balance++;
+
             } else {
+
                 balance--;
-                currentCount -= prefixCount[offset + balance];
+                validSubarrays -= getFrequency(frequency, balance, shift);
             }
 
-            prefixCount[offset + balance]++;
-            answer += currentCount;
+            updateFrequency(frequency, balance, shift);
+
+            result = addToAnswer(result, validSubarrays);
         }
 
-        return answer;
+        return result;
     }
 
-    private boolean isTarget(int value, int target) {
+    // Check whether the current element equals the target
+    private boolean matches(int value, int target) {
         return value == target;
     }
 
-    private int getIndex(int balance, int offset) {
-        return offset + balance;
+    // Get the frequency of a particular prefix balance
+    private int getFrequency(int[] frequency, int balance, int shift) {
+        int index = calculateIndex(balance, shift);
+        return frequency[index];
     }
 
+    // Convert balance into a valid array index
+    private int calculateIndex(int balance, int shift) {
+        return shift + balance;
+    }
+
+    // Update the frequency of the current prefix balance
+    private void updateFrequency(int[] frequency, int balance, int shift) {
+        int index = calculateIndex(balance, shift);
+        frequency[index]++;
+    }
+
+    // Add the current number of valid subarrays to the answer
+    private long addToAnswer(long answer, long count) {
+        return answer + count;
+    }
+
+    // Utility method to restrict a value within given boundaries
+    private int clamp(int value, int minimum, int maximum) {
+        return Math.max(minimum, Math.min(value, maximum));
+    }
+
+    // Utility method for squaring a number
     private long square(long value) {
         return value * value;
-    }
-
-    private int clamp(int value, int low, int high) {
-        return Math.max(low, Math.min(value, high));
     }
 }
