@@ -1,82 +1,113 @@
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.IOException;
-import java.util.StringTokenizer;
+
+import java.io.*;
+import java.util.*;
 
 public class Main {
-    private static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-    private static StringTokenizer st = null;
 
-    private static String nextToken() throws IOException {
-        while (st == null || !st.hasMoreTokens()) {
-            String line = br.readLine();
+    static BufferedReader reader =
+        new BufferedReader(new InputStreamReader(System.in));
+
+    static StringTokenizer tokenizer;
+
+    // Fast input
+    static String next() throws IOException {
+        while (tokenizer == null || !tokenizer.hasMoreTokens()) {
+            String line = reader.readLine();
             if (line == null) return null;
-            st = new StringTokenizer(line);
+            tokenizer = new StringTokenizer(line);
         }
-        return st.nextToken();
+        return tokenizer.nextToken();
     }
 
-    private static long nextLong() throws IOException {
-        String tok = nextToken();
-        return tok == null ? 0L : Long.parseLong(tok);
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
     }
 
-    private static long gcd(long x, long y) {
-        while (y != 0) {
-            long t = x % y;
-            x = y;
-            y = t;
+    static long nextLong() throws IOException {
+        return Long.parseLong(next());
+    }
+
+    // Greatest Common Divisor
+    static long gcd(long a, long b) {
+        while (b != 0) {
+            long rem = a % b;
+            a = b;
+            b = rem;
         }
-        return x;
+        return Math.abs(a);
     }
 
-    private static long lcm(long x, long y) {
-        if (x == 0 || y == 0) return 0L;
-        return (x / gcd(x, y)) * y;
+    // Least Common Multiple
+    static long lcm(long a, long b) {
+        if (a == 0 || b == 0) return 0;
+        return (a / gcd(a, b)) * b;
+    }
+
+    // Calculate GCD of adjacent elements
+    static long[] buildGcdArray(long[] arr, int n) {
+        long[] result = new long[n - 1];
+
+        for (int i = 0; i < n - 1; i++) {
+            result[i] = gcd(arr[i], arr[i + 1]);
+        }
+
+        return result;
+    }
+
+    // Count positions where the required value is smaller
+    static int countOperations(long[] arr, long[] gcdArr, int n) {
+
+        int count = 0;
+
+        for (int i = 0; i < n; i++) {
+
+            long required;
+
+            if (i == 0) {
+                required = gcdArr[0];
+            } 
+            else if (i == n - 1) {
+                required = gcdArr[n - 2];
+            } 
+            else {
+                required = lcm(gcdArr[i - 1], gcdArr[i]);
+            }
+
+            if (required < arr[i]) {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     public static void main(String[] args) throws IOException {
-        String first = nextToken();
-        if (first == null) return;
 
-        int t = Integer.parseInt(first);
-        StringBuilder out = new StringBuilder();
+        int testCases = nextInt();
+        StringBuilder output = new StringBuilder();
 
-        while (t-- > 0) {
-            int n = (int) nextLong();
-            long[] a = new long[n];
+        while (testCases-- > 0) {
+
+            int n = nextInt();
+            long[] arr = new long[n];
+
             for (int i = 0; i < n; i++) {
-                a[i] = nextLong();
+                arr[i] = nextLong();
             }
-            // Read array b (b[i] == a[i] in Easy Version)
+
+            // Read second array
             for (int i = 0; i < n; i++) {
                 nextLong();
             }
 
-            long[] g = new long[n - 1];
-            for (int i = 0; i < n - 1; i++) {
-                g[i] = gcd(a[i], a[i + 1]);
-            }
+            long[] gcdArr = buildGcdArray(arr, n);
 
-            int ops = 0;
-            for (int i = 0; i < n; i++) {
-                long req;
-                if (i == 0) {
-                    req = g[0];
-                } else if (i == n - 1) {
-                    req = g[n - 2];
-                } else {
-                    req = lcm(g[i - 1], g[i]);
-                }
+            int answer = countOperations(arr, gcdArr, n);
 
-                if (req < a[i]) {
-                    ops++;
-                }
-            }
-
-            out.append(ops).append('\n');
+            output.append(answer).append('\n');
         }
 
-        System.out.print(out);
+        System.out.print(output);
     }
 }
+    
