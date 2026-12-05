@@ -1,35 +1,48 @@
-#include <iostream>
 
-using namespace std;
+import java.util.*;
 
-static inline bool possible(long long n, long long m,
-                            long long p, long long q) {
+public class Main {
 
-    if (n % p) {
-        return true;
-    }
+    // Check whether the given condition is satisfied
+    private static boolean isPossible(long n, long m, long p, long q) {
 
-    long long groups = n / p;
-    return groups * q == m;
-}
-
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-
-    int tc;
-    cin >> tc;
-
-    while (tc--) {
-        long long a, b, c, d;
-        cin >> a >> b >> c >> d;
-
-        if (possible(a, b, c, d)) {
-            cout << "YES\n";
-        } else {
-            cout << "NO\n";
+        // If n is not divisible by p, the condition is satisfied
+        if (n % p != 0) {
+            return true;
         }
+
+        // Calculate the number of complete groups
+        long groups = n / p;
+
+        // Verify whether the corresponding value matches m
+        return groups * q == m;
     }
 
-    return 0;
+    // Process a single test case
+    private static void solve(Scanner sc, StringBuilder output) {
+
+        long a = sc.nextLong();
+        long b = sc.nextLong();
+        long c = sc.nextLong();
+        long d = sc.nextLong();
+
+        boolean valid = isPossible(a, b, c, d);
+
+        output.append(valid ? "YES" : "NO").append('\n');
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int testCases = sc.nextInt();
+        StringBuilder result = new StringBuilder();
+
+        while (testCases-- > 0) {
+            solve(sc, result);
+        }
+
+        System.out.print(result);
+        sc.close();
+    }
 }
